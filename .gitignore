@@ -39,3 +39,6 @@ out/
 ### Local tooling ###
 .claude/
 .mcp.json
+.env
+.env.*
+.neon
