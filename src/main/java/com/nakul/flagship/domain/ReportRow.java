@@ -2,7 +2,6 @@ package com.nakul.flagship.domain;
 
 import java.time.OffsetDateTime;
 
-/** One line of the report: a flag's current config in the environment plus its evaluation stats. */
 public record ReportRow(int flagId,
                         String key,
                         String name,

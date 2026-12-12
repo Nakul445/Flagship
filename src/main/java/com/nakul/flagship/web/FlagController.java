@@ -24,16 +24,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Requirement 1: create, edit and delete flags.
- *
- *   GET  /flags              list every flag
- *   GET  /flags/new          empty form
- *   POST /flags              create
- *   GET  /flags/{id}/edit    form filled with the flag's current data
- *   POST /flags/{id}         update
- *   POST /flags/{id}/delete  delete
- */
 @Controller
 public class FlagController {
 
@@ -50,8 +40,6 @@ public class FlagController {
         this.flagService = flagService;
     }
 
-    // ------------------------------------------------------------------- list
-
     @GetMapping("/flags")
     public String list(Model model) {
         model.addAttribute("flags", flagRepository.findAll());
@@ -60,8 +48,6 @@ public class FlagController {
         model.addAttribute("rules", flagRepository.findRuleSummaries());
         return "flags/list";
     }
-
-    // ----------------------------------------------------------------- create
 
     @GetMapping("/flags/new")
     public String newForm(Model model) {
@@ -93,8 +79,6 @@ public class FlagController {
         return "redirect:/flags";
     }
 
-    // ------------------------------------------------------------------- edit
-
     @GetMapping("/flags/{id}/edit")
     public String editForm(@PathVariable int id, Model model, RedirectAttributes redirect) {
         Optional<Flag> found = flagRepository.findById(id);
@@ -105,13 +89,13 @@ public class FlagController {
         Flag flag = found.get();
         List<Environment> environments = lookups.findEnvironments();
 
-        FlagForm form = FlagForm.blank(environments);   // a default state for every environment...
+        FlagForm form = FlagForm.blank(environments);
         form.setId(flag.id());
         form.setKey(flag.key());
         form.setName(flag.name());
         form.setDescription(flag.description() == null ? "" : flag.description());
         form.setDefaultValue(flag.defaultValue());
-        form.getStates().putAll(flagRepository.findStates(id));   // ...overwritten by the saved ones
+        form.getStates().putAll(flagRepository.findStates(id));
         form.setRules(flagRepository.findRules(id));
 
         return showForm(model, form, environments, List.of());
@@ -128,7 +112,7 @@ public class FlagController {
         List<Environment> environments = lookups.findEnvironments();
         FlagForm form = readForm(params, environments, lookups.findSegments());
         form.setId(id);
-        form.setKey(existing.get().key());   // the key can't be changed after creation
+        form.setKey(existing.get().key());
 
         List<String> errors = validate(form);
         if (!errors.isEmpty()) {
@@ -139,16 +123,12 @@ public class FlagController {
         return "redirect:/flags";
     }
 
-    // ----------------------------------------------------------------- delete
-
     @PostMapping("/flags/{id}/delete")
     public String delete(@PathVariable int id, RedirectAttributes redirect) {
         boolean deleted = flagService.delete(id);
         redirect.addFlashAttribute("message", deleted ? "Flag deleted." : "That flag no longer exists.");
         return "redirect:/flags";
     }
-
-    // ---------------------------------------------------------------- helpers
 
     private String showForm(Model model, FlagForm form, List<Environment> environments,
                             List<String> errors) {

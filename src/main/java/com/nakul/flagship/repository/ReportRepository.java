@@ -25,7 +25,6 @@ public class ReportRepository {
         ZoneId zone = ZoneId.systemDefault();
         params.addValue("environmentId", filter.environmentId());
         params.addValue("fromTs", filter.from().atStartOfDay(zone).toOffsetDateTime());
-        // "to" is inclusive in the UI, so compare against midnight of the following day.
         params.addValue("toTs", filter.to().plusDays(1).atStartOfDay(zone).toOffsetDateTime());
 
         StringBuilder sql = new StringBuilder("""
@@ -51,8 +50,6 @@ public class ReportRepository {
         String conditions = evaluationConditions(filter, params);
         String flagWhere = filter.flagId() != null ? "WHERE f.id = :flagId" : "";
 
-        // %s placeholders are filled only with the fixed fragments built above,
-        // never with user input.
         String sql = """
             SELECT f.id, f.key, f.name,
                    fs.enabled, fs.rollout_pct,

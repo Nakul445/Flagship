@@ -7,11 +7,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-/**
- * Reads the lookup tables that populate the drop-downs and checkboxes in the UI.
- * Nothing in the interface is hard-coded: every environment and segment shown
- * on screen comes from one of these two queries.
- */
 @Repository
 public class LookupRepository {
 

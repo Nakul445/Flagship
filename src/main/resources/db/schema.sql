@@ -1,18 +1,6 @@
--- =====================================================================
--- Flagship - database schema (CS 348 Stage 2)
---
--- Run with:   psql flagship -f src/main/resources/db/schema.sql
--- WARNING: drops and recreates every table, so all data is erased.
--- =====================================================================
-
 DROP TABLE IF EXISTS evaluations, flag_rules, flag_states, segment_members,
                      flags, segments, accounts, environments CASCADE;
 
--- ---------------------------------------------------------------------
--- Lookup tables (these feed the drop-downs in the UI)
--- ---------------------------------------------------------------------
-
--- Deployment environments: development, staging, production.
 CREATE TABLE environments (
     id          SERIAL       PRIMARY KEY,
     key         VARCHAR(32)  NOT NULL UNIQUE,
@@ -20,7 +8,6 @@ CREATE TABLE environments (
     sort_order  INT          NOT NULL DEFAULT 0
 );
 
--- Customer accounts that flags get evaluated for.
 CREATE TABLE accounts (
     id            SERIAL       PRIMARY KEY,
     external_key  VARCHAR(32)  NOT NULL UNIQUE,
@@ -29,7 +16,6 @@ CREATE TABLE accounts (
     region        VARCHAR(16)  NOT NULL
 );
 
--- Named groups of accounts, such as "beta-testers" or "enterprise-customers".
 CREATE TABLE segments (
     id           SERIAL       PRIMARY KEY,
     key          VARCHAR(64)  NOT NULL UNIQUE,
@@ -37,18 +23,12 @@ CREATE TABLE segments (
     description  TEXT
 );
 
--- Many-to-many: which accounts belong to which segment.
 CREATE TABLE segment_members (
     segment_id  INT NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
     account_id  INT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     PRIMARY KEY (segment_id, account_id)
 );
 
--- ---------------------------------------------------------------------
--- Requirement 1: the main table and its supporting tables
--- ---------------------------------------------------------------------
-
--- MAIN TABLE. One row per feature flag.
 CREATE TABLE flags (
     id             SERIAL       PRIMARY KEY,
     key            VARCHAR(64)  NOT NULL UNIQUE
@@ -60,9 +40,6 @@ CREATE TABLE flags (
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- SUPPORTING TABLE. A flag's on/off state and rollout percentage in each
--- environment. The composite primary key means one row per (flag, environment),
--- so a change in one environment can never touch another.
 CREATE TABLE flag_states (
     flag_id         INT       NOT NULL REFERENCES flags(id) ON DELETE CASCADE,
     environment_id  INT       NOT NULL REFERENCES environments(id),
@@ -71,7 +48,6 @@ CREATE TABLE flag_states (
     PRIMARY KEY (flag_id, environment_id)
 );
 
--- SUPPORTING TABLE. Segment targeting: always allow or always block a segment.
 CREATE TABLE flag_rules (
     flag_id     INT         NOT NULL REFERENCES flags(id)    ON DELETE CASCADE,
     segment_id  INT         NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
@@ -79,12 +55,6 @@ CREATE TABLE flag_rules (
     PRIMARY KEY (flag_id, segment_id)
 );
 
--- ---------------------------------------------------------------------
--- Requirement 2: the history the report is built from
--- ---------------------------------------------------------------------
-
--- One row every time the service answered "is this flag on for this account?"
--- Append-only.
 CREATE TABLE evaluations (
     id              BIGSERIAL    PRIMARY KEY,
     flag_id         INT          NOT NULL REFERENCES flags(id) ON DELETE CASCADE,
@@ -96,7 +66,6 @@ CREATE TABLE evaluations (
                         'IN_ROLLOUT', 'NOT_IN_ROLLOUT')),
     evaluated_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
-
 
 CREATE INDEX idx_evaluations_flag_env_time
     ON evaluations (flag_id, environment_id, evaluated_at);

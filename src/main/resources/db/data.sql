@@ -1,19 +1,10 @@
--- =====================================================================
--- Flagship - seed data (CS 348 Stage 2)
---
--- Run AFTER schema.sql:   psql flagship -f src/main/resources/db/data.sql
--- setseed() makes random() repeatable, so every reset produces the same data.
--- =====================================================================
-
 SELECT setseed(0.348);
 
--- Environments ---------------------------------------------------------
 INSERT INTO environments (key, name, sort_order) VALUES
     ('development', 'Development', 1),
     ('staging',     'Staging',     2),
     ('production',  'Production',  3);
 
--- Accounts: 500 generated customers --------------------------------------
 INSERT INTO accounts (external_key, name, plan_tier, region)
 SELECT 'acct-' || lpad(n::text, 4, '0'),
        'Customer ' || n,
@@ -23,7 +14,6 @@ SELECT 'acct-' || lpad(n::text, 4, '0'),
        (ARRAY['us-east', 'us-west', 'eu-west', 'ap-south'])[1 + n % 4]
 FROM generate_series(1, 500) AS n;
 
--- Segments ----------------------------------------------------------------
 INSERT INTO segments (key, name, description) VALUES
     ('internal-staff',       'Internal staff',       'Employee test accounts'),
     ('beta-testers',         'Beta testers',         'Customers who opted into early access'),
@@ -46,7 +36,6 @@ INSERT INTO segment_members (segment_id, account_id)
 SELECT s.id, a.id FROM segments s JOIN accounts a ON a.region = 'eu-west'
 WHERE s.key = 'eu-accounts';
 
--- Flags -------------------------------------------------------------------
 INSERT INTO flags (key, name, description, default_value) VALUES
     ('new-checkout',        'New checkout flow',       'Redesigned single-page checkout',             false),
     ('dark-mode',           'Dark mode',               'Dark theme for the web dashboard',            false),
@@ -59,8 +48,6 @@ INSERT INTO flags (key, name, description, default_value) VALUES
     ('calendar-sync',       'Calendar sync',           'Two-way Google and Outlook calendar sync',    false),
     ('payments-retry',      'Smart payment retries',   'Retry failed card payments on a schedule',    false);
 
--- Flag states: one row per flag x environment.
--- Development is fully on, staging partly on, production partly on.
 INSERT INTO flag_states (flag_id, environment_id, enabled, rollout_pct)
 SELECT f.id, e.id,
        CASE e.key WHEN 'development' THEN true
@@ -71,7 +58,6 @@ SELECT f.id, e.id,
                   ELSE (ARRAY[10, 25, 50, 75, 100])[1 + (f.id % 5)] END
 FROM flags f CROSS JOIN environments e;
 
--- Segment rules.
 INSERT INTO flag_rules (flag_id, segment_id, rule_type)
 SELECT f.id, s.id, r.rule_type
 FROM (VALUES
@@ -86,13 +72,6 @@ FROM (VALUES
 JOIN flags    f ON f.key = r.flag_key
 JOIN segments s ON s.key = r.segment_key;
 
--- Evaluations: 60,000 synthetic evaluations over the last 30 days. -------
--- Each result is computed with the real evaluation rules, checked in order:
---   1. flag off in this environment  -> false  FLAG_OFF
---   2. account in a BLOCK segment    -> false  BLOCKED_BY_SEGMENT
---   3. account in an ALLOW segment   -> true   ALLOWED_BY_SEGMENT
---   4. hash bucket under rollout %   -> true   IN_ROLLOUT
---   5. otherwise                     -> default value, NOT_IN_ROLLOUT
 WITH draws AS (
     SELECT 1 + floor(random() * (SELECT count(*) FROM flags))::int        AS flag_id,
            1 + floor(random() * (SELECT count(*) FROM environments))::int AS environment_id,

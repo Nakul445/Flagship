@@ -16,14 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * All SQL for Requirement 1: the flags table (main) and its supporting tables
- * flag_states and flag_rules.
- *
- * Every value from the user is passed as a ? parameter, never concatenateFd into
- * the SQL string. The driver sends the SQL and the values separately, so user
- * input can't change the meaning of a query (this is the SQL injection protection).
- */
 @Repository
 public class FlagRepository {
 
@@ -42,8 +34,6 @@ public class FlagRepository {
         rs.getBoolean("default_value"),
         rs.getObject("updated_at", OffsetDateTime.class)
     );
-
-    // ------------------------------------------------------------------ reads
 
     public List<Flag> findAll() {
         return jdbc.query(
@@ -114,8 +104,6 @@ public class FlagRepository {
         return result;
     }
 
-    // ----------------------------------------------------------------- writes
-
     /** Inserts into flags and returns the generated id. */
     public int insert(FlagForm form) {
         Integer id = jdbc.queryForObject("""
@@ -159,10 +147,7 @@ public class FlagRepository {
             flagId, segmentId, ruleType);
     }
 
-    /**
-     * Deletes a flag. ON DELETE CASCADE in the schema also removes its flag_states,
-     * flag_rules and evaluations rows. Returns rows affected (0 if it didn't exist).
-     */
+    /** Deletes a flag and, through ON DELETE CASCADE, its states, rules and evaluations. Returns rows affected. */
     public int delete(int id) {
         return jdbc.update("DELETE FROM flags WHERE id = ?", id);
     }

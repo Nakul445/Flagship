@@ -4,20 +4,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Everything the create/edit form submits in one object: the flags row, plus one
- * flag_states row per environment and one optional flag_rules row per segment.
- * Plain getters and setters so Thymeleaf can read it as a bean.
- */
 public class FlagForm {
 
-    private Integer id;                 // null when creating a new flag
+    private Integer id;
     private String key = "";
     private String name = "";
     private String description = "";
     private boolean defaultValue;
-    private Map<Integer, FlagState> states = new LinkedHashMap<>();  // environmentId -> state
-    private Map<Integer, String> rules = new LinkedHashMap<>();      // segmentId -> ALLOW / BLOCK
+    private Map<Integer, FlagState> states = new LinkedHashMap<>();
+    private Map<Integer, String> rules = new LinkedHashMap<>();
 
     /** A blank form: the flag starts off, at 0%, in every environment. */
     public static FlagForm blank(List<Environment> environments) {

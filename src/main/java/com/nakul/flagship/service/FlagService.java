@@ -45,7 +45,6 @@ public class FlagService {
         for (FlagState state : form.getStates().values()) {
             flags.upsertState(flagId, state);
         }
-        // Replace the rule set: remove the old rules, insert the ones submitted.
         flags.deleteRules(flagId);
         for (Map.Entry<Integer, String> rule : form.getRules().entrySet()) {
             flags.insertRule(flagId, rule.getKey(), rule.getValue());

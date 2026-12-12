@@ -13,7 +13,6 @@
   <form method="post"
         th:action="${form.id == null} ? @{/flags} : @{/flags/{id}(id=${form.id})}">
 
-    <!-- Writes to the flags table (main table) -->
     <fieldset>
       <legend>Flag</legend>
       <label>Key
@@ -33,7 +32,6 @@
       </label>
     </fieldset>
 
-    <!-- Writes to flag_states: one row per environment. Rows are built from the environments table. -->
     <fieldset>
       <legend>Environments</legend>
       <table class="compact">
@@ -51,7 +49,6 @@
       </table>
     </fieldset>
 
-    <!-- Writes to flag_rules: one optional row per segment. Options are built from the segments table. -->
     <fieldset>
       <legend>Segment targeting</legend>
       <table class="compact">

@@ -16,7 +16,6 @@
       <tr>
         <th>Key</th>
         <th>Name</th>
-        <!-- One column per environment, read from the environments table -->
         <th th:each="env : ${environments}" th:text="${env.name()}">Production</th>
         <th>Segment rules</th>
         <th>Default</th>
