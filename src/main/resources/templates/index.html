@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Flagship</title>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 640px; margin: 60px auto; line-height: 1.6; }
-        code { background: #f4f4f4; padding: 2px 6px; font-size: 90%; }
-        h1 { margin-bottom: 0; }
-        .sub { color: #666; margin-top: 4px; }
-    </style>
-</head>
+<head th:replace="~{fragments :: head('Home')}"></head>
 <body>
-<h1>Flagship</h1>
-<p class="sub">Feature flag management console &mdash; CS 348 Project, Stage 1</p>
-<p>Stack: Java 21, Spring Boot, Thymeleaf, PostgreSQL.</p>
-<p>Live database connection: <code th:text="${dbVersion}">not connected</code></p>
+<header th:replace="~{fragments :: nav('home')}"></header>
+<main>
+  <h1>Flagship</h1>
+  <p class="lede">A feature flag management console. CS 348 project.</p>
+
+  <div class="cards">
+    <a class="card" th:href="@{/flags}">
+      <h2>Flags</h2>
+      <p>Create, edit and delete feature flags, turn them on per environment, and target segments.</p>
+    </a>
+    <a class="card" th:href="@{/report}">
+      <h2>Evaluation report</h2>
+      <p>Filter evaluation history by environment, flag, segment and date range.</p>
+    </a>
+  </div>
+
+  <p class="muted small">Database: <code th:text="${dbVersion}">not connected</code></p>
+</main>
 </body>
 </html>

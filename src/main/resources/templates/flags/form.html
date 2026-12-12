@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Flag')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('flags')}"></header>
+<main>
+  <h1 th:text="${form.id == null} ? 'New flag' : 'Edit flag'">New flag</h1>
+
+  <ul class="errors" th:unless="${#lists.isEmpty(errors)}">
+    <li th:each="e : ${errors}" th:text="${e}">Name is required.</li>
+  </ul>
+
+  <form method="post"
+        th:action="${form.id == null} ? @{/flags} : @{/flags/{id}(id=${form.id})}">
+
+    <!-- Writes to the flags table (main table) -->
+    <fieldset>
+      <legend>Flag</legend>
+      <label>Key
+        <input name="key" th:value="${form.key}" th:readonly="${form.id != null}"
+               placeholder="new-checkout" required maxlength="64">
+        <span class="hint" th:text="${form.id == null} ? 'Lowercase letters, digits and dashes. Cannot be changed later.' : 'Keys cannot be changed after creation.'">hint</span>
+      </label>
+      <label>Name
+        <input name="name" th:value="${form.name}" required maxlength="128">
+      </label>
+      <label>Description
+        <textarea name="description" rows="2" th:text="${form.description}"></textarea>
+      </label>
+      <label class="inline">
+        <input type="checkbox" name="defaultValue" th:checked="${form.defaultValue}">
+        Default value: what accounts outside the rollout receive
+      </label>
+    </fieldset>
+
+    <!-- Writes to flag_states: one row per environment. Rows are built from the environments table. -->
+    <fieldset>
+      <legend>Environments</legend>
+      <table class="compact">
+        <thead><tr><th>Environment</th><th>Enabled</th><th>Rollout %</th></tr></thead>
+        <tbody>
+          <tr th:each="env : ${environments}" th:with="s=${form.states.get(env.id())}">
+            <td th:text="${env.name()}">Production</td>
+            <td><input type="checkbox" th:name="|enabled_${env.id()}|"
+                       th:checked="${s != null and s.enabled()}"></td>
+            <td><input type="number" min="0" max="100" class="pct"
+                       th:name="|rollout_${env.id()}|"
+                       th:value="${s == null ? 0 : s.rolloutPct()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </fieldset>
+
+    <!-- Writes to flag_rules: one optional row per segment. Options are built from the segments table. -->
+    <fieldset>
+      <legend>Segment targeting</legend>
+      <table class="compact">
+        <thead><tr><th>Segment</th><th>Accounts</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr th:each="seg : ${segments}" th:with="r=${form.rules.get(seg.id())}">
+            <td th:text="${seg.name()}">Beta testers</td>
+            <td th:text="${seg.memberCount()}">71</td>
+            <td>
+              <select th:name="|rule_${seg.id()}|">
+                <option value=""      th:selected="${r == null}">No rule</option>
+                <option value="ALLOW" th:selected="${r == 'ALLOW'}">Always ON (allow)</option>
+                <option value="BLOCK" th:selected="${r == 'BLOCK'}">Always OFF (block)</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="hint">Block wins over allow. An account in both an allowed and a blocked segment gets OFF.</p>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn primary" th:text="${form.id == null} ? 'Create flag' : 'Save changes'">Save</button>
+      <a class="btn" th:href="@{/flags}">Cancel</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

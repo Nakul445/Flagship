@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Flags')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('flags')}"></header>
+<main>
+  <div class="page-head">
+    <h1>Flags</h1>
+    <a class="btn primary" th:href="@{/flags/new}">+ New flag</a>
+  </div>
+
+  <p class="flash" th:if="${message}" th:text="${message}">Saved.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Name</th>
+        <!-- One column per environment, read from the environments table -->
+        <th th:each="env : ${environments}" th:text="${env.name()}">Production</th>
+        <th>Segment rules</th>
+        <th>Default</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="f : ${flags}">
+        <td><code th:text="${f.key()}">new-checkout</code></td>
+        <td th:text="${f.name()}">New checkout</td>
+        <td th:each="env : ${environments}"
+            th:with="s=${states.get(f.id())?.get(env.id())}">
+          <span th:if="${s != null and s.enabled()}" class="pill on"
+                th:text="'ON · ' + ${s.rolloutPct()} + '%'">ON · 25%</span>
+          <span th:unless="${s != null and s.enabled()}" class="pill off">OFF</span>
+        </td>
+        <td class="small">
+          <span th:each="r : ${rules.get(f.id())}" class="rule" th:text="${r}">ALLOW beta-testers</span>
+          <span th:if="${rules.get(f.id()) == null}" class="muted">none</span>
+        </td>
+        <td th:text="${f.defaultValue()} ? 'true' : 'false'">false</td>
+        <td class="actions">
+          <a class="btn" th:href="@{/flags/{id}/edit(id=${f.id()})}">Edit</a>
+          <form method="post" th:action="@{/flags/{id}/delete(id=${f.id()})}"
+                onsubmit="return confirm('Delete this flag? Its environment states, rules and evaluation history are deleted too.');">
+            <button type="submit" class="btn danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(flags)}">
+        <td colspan="99" class="muted">No flags yet.</td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

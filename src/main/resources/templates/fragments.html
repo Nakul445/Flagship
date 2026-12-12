@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Shared pieces, pulled into every page with th:replace. -->
+
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · Flagship'">Flagship</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+<header th:fragment="nav(active)" class="topbar">
+  <a class="brand" th:href="@{/}">Flagship</a>
+  <nav>
+    <a th:href="@{/flags}"  th:classappend="${active == 'flags'}  ? 'active'">Flags</a>
+    <a th:href="@{/report}" th:classappend="${active == 'report'} ? 'active'">Evaluation report</a>
+  </nav>
+</header>
+</body>
+</html>

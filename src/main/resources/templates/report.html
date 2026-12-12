@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Evaluation report')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('report')}"></header>
+<main>
+  <h1>Evaluation report</h1>
+
+  <!-- Every drop-down below is filled from a database query, nothing is hard-coded. -->
+  <form method="get" th:action="@{/report}" class="filters">
+    <label>Environment
+      <select name="environmentId">
+        <option th:each="env : ${environments}" th:value="${env.id()}" th:text="${env.name()}"
+                th:selected="${env.id() == filter.environmentId()}">Production</option>
+      </select>
+    </label>
+    <label>Flag
+      <select name="flagId">
+        <option value="">All flags</option>
+        <option th:each="f : ${flags}" th:value="${f.id()}" th:text="${f.key()}"
+                th:selected="${f.id() == filter.flagId()}">new-checkout</option>
+      </select>
+    </label>
+    <label>Accounts in segment
+      <select name="segmentId">
+        <option value="">All accounts</option>
+        <option th:each="s : ${segments}" th:value="${s.id()}"
+                th:text="|${s.name()} (${s.memberCount()})|"
+                th:selected="${s.id() == filter.segmentId()}">Beta testers (71)</option>
+      </select>
+    </label>
+    <label>From <input type="date" name="from" th:value="${filter.from()}"></label>
+    <label>To   <input type="date" name="to"   th:value="${filter.to()}"></label>
+    <button type="submit" class="btn primary">Run report</button>
+  </form>
+
+  <section class="tiles">
+    <div class="tile">
+      <div class="tile-label">Evaluations</div>
+      <div class="tile-value" th:text="${#numbers.formatInteger(summary.total(), 1, 'COMMA')}">0</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Returned ON</div>
+      <div class="tile-value" th:text="${#numbers.formatDecimal(summary.pctEnabled(), 1, 1)} + '%'">0%</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Distinct accounts</div>
+      <div class="tile-value" th:text="${#numbers.formatInteger(summary.distinctAccounts(), 1, 'COMMA')}">0</div>
+    </div>
+  </section>
+
+  <h2>By flag</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Flag</th>
+        <th>Current state</th>
+        <th class="num">Evaluations</th>
+        <th class="num">Returned ON</th>
+        <th class="num">% ON</th>
+        <th class="num">Distinct accounts</th>
+        <th>Last evaluated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td><code th:text="${r.key()}">new-checkout</code><br>
+            <span class="small muted" th:text="${r.name()}">New checkout</span></td>
+        <td>
+          <span th:if="${r.enabled()}" class="pill on" th:text="'ON · ' + ${r.rolloutPct()} + '%'">ON · 25%</span>
+          <span th:unless="${r.enabled()}" class="pill off">OFF</span>
+        </td>
+        <td class="num" th:text="${#numbers.formatInteger(r.total(), 1, 'COMMA')}">0</td>
+        <td class="num" th:text="${#numbers.formatInteger(r.enabledCount(), 1, 'COMMA')}">0</td>
+        <td class="num" th:text="${#numbers.formatDecimal(r.pctEnabled(), 1, 1)} + '%'">0%</td>
+        <td class="num" th:text="${r.distinctAccounts()}">0</td>
+        <td class="small"
+            th:text="${r.lastEvaluated() == null} ? '—' : ${#temporals.format(r.lastEvaluated(), 'MMM d, HH:mm')}">—</td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" class="muted">No flags match.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Why flags returned what they did</h2>
+  <table class="compact narrow">
+    <thead><tr><th>Reason</th><th class="num">Evaluations</th></tr></thead>
+    <tbody>
+      <tr th:each="x : ${reasons}">
+        <td><code th:text="${x.reason()}">IN_ROLLOUT</code></td>
+        <td class="num" th:text="${#numbers.formatInteger(x.count(), 1, 'COMMA')}">0</td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(reasons)}"><td colspan="2" class="muted">No evaluations in this range.</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
